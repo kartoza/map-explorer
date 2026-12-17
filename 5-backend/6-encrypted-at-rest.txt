@@ -1,0 +1,9 @@
+$ sqlite3 db.sqlite3 "select name, access_key, secret_key from connections_s3connection"
+Sample MinIO|gAAAAABrI1O8hwwcIpuQyjo4j3Udu5M7_c62yq9O...|gAAAAABrI1O8fCW6646tKRpGnrZrQmk5d27lNkPF...
+Wrong bucket|gAAAAABrI1O1qMDkCqkUDav1xXeffH68_wd88I3f...|gAAAAABrI1O1Ivb4JrDV8BlJcRrj6x8Ojs1aKLL2...
+
+$ manage.py shell: decrypted secret and a bucket listing after saving the edit form with the secret left blank
+13 objects imported automatically (use -v 2 for details).
+
+secret matches the original: True
+keys in bucket: ['elevation/elevation_3857.tif', 'parcels/parcels.pmtiles', 'roads/roads.pmtiles', 'survey_points/survey_points.pmtiles']
