@@ -1,6 +1,6 @@
 # Map Explorer standalone backend
 
-A Django project that stores S3 connections. Admins manage them in Django admin. This covers the connection model, the admin and `/health` (issue #5). The public catalogue API and S3 proxy come in issue #6.
+A Django project that stores S3 connections. Admins manage them in Django admin. It also serves an anonymous, read-only catalogue API for connections marked public.
 
 ## Environment variables
 
@@ -30,6 +30,20 @@ uv run python manage.py runserver
 Open `http://localhost:8000/admin/`, add an S3 connection, then select it in the list and run the "Test connection" action. `http://localhost:8000/health` returns `{"status": "ok"}`.
 
 When you edit a connection, leave the secret key blank to keep the stored one.
+
+## API
+
+Only connections with "Is public" checked are visible. Everything is anonymous. A private connection, an unknown one and a key that is not allowed all return the same 404.
+
+- `GET /health`: `{"status": "ok"}`.
+- `GET /api/catalogue`: per public connection, its Portolan catalog layers and GeoPackage groups (`fromCatalog: true`), or its scanned map-ready files when the bucket has no catalog.
+- `GET /api/layers`: `{"hasConnections", "entries"}` with every `.pmtiles`, `_3857` COG and `.copc.laz` file, for the map search box.
+- `GET /api/collections`: the layer groups (one per GeoPackage sub-catalog).
+- `GET /api/collections/<id>`: one group with its items. 404 if unknown or not public.
+- `GET` or `HEAD /api/proxy/<connection id>/<key>`: streams the object. Supports one `Range` (206, or 416 when out of range). Serves only map-ready files, `styles/*.json` and thumbnails.
+- `POST /api/presigned/<connection id>/<key>`: `{"url"}` valid for one hour. Thumbnails only.
+
+Catalogue, layers and collections responses are cacheable for 60 seconds. Proxied files for 1 hour, styles for 60 seconds.
 
 ## Tests and checks
 
