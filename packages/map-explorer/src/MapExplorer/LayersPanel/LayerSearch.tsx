@@ -43,7 +43,7 @@ export default function LayerSearch({ options, onSelect, isDisabled }: LayerSear
           <FiSearch color="var(--chakra-colors-gray-400)" size={14} />
         </InputLeftElement>
         <Input
-          placeholder={options.length === 0 ? 'No layers found across your S3 connections' : 'Search layers to add…'}
+          placeholder={options.length === 0 ? 'No more layers to add' : 'Search layers to add…'}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)

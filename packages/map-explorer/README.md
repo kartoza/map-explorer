@@ -12,7 +12,7 @@ These are peer dependencies, so your app installs them: `react`, `react-dom`, `@
 
 ## Host requirements
 
-- Wrap the app in a `ChakraProvider`. Map Explorer uses the `kartoza` color scheme for the Map and Catalogue tabs and `accent` for catalogue buttons, so your Chakra theme must define both color scales (50 to 900).
+- Wrap the app in a `ChakraProvider`. Map Explorer uses the `kartoza` color scheme for the Map and Catalogue tabs and `accent` for catalogue buttons, so your Chakra theme must define both color scales (50 to 900). Hosts without a theme of their own can use the exported `mapExplorerTheme` (Kartoza brand colors), or add `kartozaScale` and `accentScale` to theirs.
 - Import the stylesheet once: `import '@kartoza/map-explorer/style.css'`. It includes the MapLibre and point cloud styles.
 - Give it a full-viewport container. The view is `position: fixed` and fills the window.
 
@@ -22,7 +22,7 @@ These are peer dependencies, so your app installs them: `react`, `react-dom`, `@
 import { ChakraProvider } from '@chakra-ui/react'
 import { MapExplorer, type DataSource } from '@kartoza/map-explorer'
 import '@kartoza/map-explorer/style.css'
-import theme from './theme' // defines the `kartoza` and `accent` color scales
+import { mapExplorerTheme as theme } from '@kartoza/map-explorer' // or your own theme with `kartoza` and `accent` scales
 
 const dataSource: DataSource = {
   listLayers: () => api.get('/layers'),
@@ -73,3 +73,5 @@ export function App() {
 ## Development
 
 From the repository root: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
+`npm run dev` starts the playground at http://localhost:5180: Map Explorer from `src/` with an in-memory DataSource over synthetic sample layers. See [playground/README.md](playground/README.md).

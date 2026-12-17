@@ -133,7 +133,7 @@ export default function LayersPanel({
 
         {layers.length === 0 && (
           <Text fontSize="sm" color="gray.500">
-            {isLoadingSources ? 'Looking for layers across your S3 connections…' : 'Search above to add a layer to the map.'}
+            {isLoadingSources ? 'Looking for layers…' : 'Search above to add a layer to the map.'}
           </Text>
         )}
       </Box>
