@@ -66,7 +66,7 @@ export function App() {
 ## Other exports
 
 - `DataSourceProvider` and `useDataSource` for host code that needs the same data source in a child tree.
-- `loadLayerOntoMap`, `layerNameFromKey`, `layerIdFor`, `legendItemsFromStyle` and `styleKeyForPmtiles` for hosts that draw a single layer in their own map.
+- `loadLayerOntoMap`, `applyPmtilesVectorStyle`, `removeRenderedLayers`, `isRenderedIdFor`, `layerNameFromKey`, `layerIdFor`, `legendItemsFromStyle`, `styleKeyForPmtiles` and `getPmtilesStyle` for hosts that draw a single layer in their own map (CloudBench's S3 preview does).
 - URL state helpers (`isMapViewUrlParamSet`, `setMapViewUrlParam`, `clearMapViewUrlParam`, `setMapExplorerLayersUrlParam`, `getMapExplorerLayersUrlParam`) and the `MapExplorerLayerRef` type. Map Explorer keeps the active tab and layers in the page URL so a refresh or a shared link restores them.
 - `createMemoryDataSource(options)` for tests. Pass `catalogue`, `layers`, `collections` or `styles` as plain data, or override any method.
 
