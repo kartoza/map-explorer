@@ -26,7 +26,7 @@ Then add the bucket in the admin:
    - Endpoint: `http://minio:9000`
    - Bucket: `sample-bucket`
    - Access key: `local-minio-user`, secret key: `local-minio-password`
-   - Untick "Use SSL"
+   - Untick "Use ssl"
    - Tick "Is public"
 3. Open `http://localhost:8000/`. The sample layers show up in the catalogue.
 

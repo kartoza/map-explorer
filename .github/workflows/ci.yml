@@ -35,3 +35,33 @@ jobs:
       - run: uv run black --check .
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run pytest
+
+  e2e-standalone:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE: docker compose -f docker/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Start the stack
+        run: ${{ env.COMPOSE }} up -d --build --wait
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -w e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
+      - name: Show service logs
+        if: failure()
+        run: ${{ env.COMPOSE }} logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: ${{ env.COMPOSE }} down -v
