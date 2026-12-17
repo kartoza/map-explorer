@@ -5,8 +5,9 @@ Map Explorer is a React map viewer for cloud-native geodata (PMTiles, COG, COPC)
 ## Layout
 
 - `packages/map-explorer`: the `@kartoza/map-explorer` library (Vite library build, ES module output, bundled CSS at `style.css`). Map Explorer itself; data comes from a `DataSource` the host passes in. See [its README](packages/map-explorer/README.md).
-- `apps/standalone/frontend`: the standalone web app (issue #7). Not created yet.
-- `apps/standalone/backend`: the standalone Django backend. It has the `S3Connection` model, the Django admin where connections are configured and tested, and `/health`. The public catalogue API and S3 proxy come in issue #6. See [its README](apps/standalone/backend/README.md).
+- `apps/standalone/frontend`: the standalone web app. It renders the library full page against the backend API. See [its README](apps/standalone/frontend/README.md).
+- `apps/standalone/backend`: the standalone Django backend. It has the `S3Connection` model, the Django admin where connections are configured and tested, the public catalogue API, the S3 proxy and `/health`. It also serves the built frontend. See [its README](apps/standalone/backend/README.md).
+- `docker`: the Dockerfile, entrypoint and a compose file for a local demo. See [docker/README.md](docker/README.md).
 - `docs/prd.md`: product requirements.
 
 ## Development
@@ -21,11 +22,13 @@ npm test
 npm run build
 ```
 
-Each script runs in every workspace that defines it. The build output for the library is in `packages/map-explorer/dist`.
+Each script runs in every workspace that defines it, in the order the workspaces are listed, so the library builds before the frontend. The library output is in `packages/map-explorer/dist` and the frontend output is in `apps/standalone/frontend/dist`.
 
 ## CI
 
 `.github/workflows/ci.yml` runs two jobs on pull requests and on pushes to `main`. `check` runs `npm ci`, lint, typecheck, test and build. `backend` runs ruff, black, a migrations check and pytest in `apps/standalone/backend`.
+
+`.github/workflows/docker.yml` builds the image on pull requests. On pushes to `main` and on `v*` tags it also pushes it to `ghcr.io/kartoza/map-explorer`.
 
 ## Releasing the package
 
