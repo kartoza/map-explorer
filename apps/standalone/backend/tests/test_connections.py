@@ -124,3 +124,28 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "http://minio:9000",
+        "https://s3.amazonaws.com",
+        "http://localhost:9010",
+        "http://10.0.0.5:9000",
+    ],
+)
+def test_endpoint_accepts_single_label_and_ip_hosts(endpoint):
+    from connections.models import validate_endpoint
+
+    validate_endpoint(endpoint)
+
+
+@pytest.mark.parametrize("endpoint", ["minio:9000", "ftp://minio", "http://", "http://minio:port"])
+def test_endpoint_rejects_non_http_urls(endpoint):
+    from django.core.exceptions import ValidationError
+
+    from connections.models import validate_endpoint
+
+    with pytest.raises(ValidationError):
+        validate_endpoint(endpoint)
