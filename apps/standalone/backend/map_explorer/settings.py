@@ -104,3 +104,14 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "UNAUTHENTICATED_USER": None,
 }
+
+# The built standalone frontend. WhiteNoise serves it from the site root, with
+# index.html at "/". Skipped when the directory is missing, so development
+# without a frontend build still works. Real files only: /admin, /api, /health
+# and /static are matched by Django URLs and the static files finder first.
+MAP_EXPLORER_FRONTEND_DIR = Path(
+    os.environ.get("MAP_EXPLORER_FRONTEND_DIR", BASE_DIR.parent / "frontend" / "dist")
+)
+if MAP_EXPLORER_FRONTEND_DIR.is_dir():
+    WHITENOISE_ROOT = MAP_EXPLORER_FRONTEND_DIR
+    WHITENOISE_INDEX_FILE = True
