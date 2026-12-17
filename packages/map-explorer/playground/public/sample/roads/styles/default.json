@@ -1,0 +1,22 @@
+{
+  "version": 8,
+  "name": "roads style",
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../roads.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "line",
+      "type": "line",
+      "paint": {
+        "line-color": "#B0473C",
+        "line-width": 4
+      },
+      "source": "data",
+      "source-layer": "roads"
+    }
+  ]
+}

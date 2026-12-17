@@ -1,0 +1,18 @@
+{
+  "version": 8,
+  "name": "elevation style",
+  "sources": {
+    "data": {
+      "type": "raster",
+      "url": "cog://../elevation_3857.tif#color:BrewerYlGnBu9,50,560,c",
+      "tileSize": 256
+    }
+  },
+  "layers": [
+    {
+      "id": "raster",
+      "type": "raster",
+      "source": "data"
+    }
+  ]
+}
