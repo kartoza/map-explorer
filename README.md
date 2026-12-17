@@ -11,7 +11,7 @@ Map Explorer is a React map viewer for cloud-native geodata (PMTiles, COG, COPC)
 
 ## Development
 
-Requires Node 20 or newer (`nvm use` reads `.nvmrc`).
+Requires Node 22 or newer (`nvm use` reads `.nvmrc`).
 
 ```sh
 npm install
