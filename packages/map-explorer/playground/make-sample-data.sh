@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the synthetic sample layers the playground shows: made-up parcels,
 # a road and survey points (PMTiles), and an elevation-like raster (COG in
-# EPSG:3857). Needs GDAL 3.8 or newer for the PMTiles driver.
+# EPSG:3857), each with a saved MapLibre style in <layer>/styles/default.json
+# the way CloudBench publishes them. Needs GDAL 3.8 or newer for the PMTiles driver.
 set -euo pipefail
 cd "$(dirname "$0")/public/sample"
 tmp=$(mktemp -d)
@@ -51,4 +52,38 @@ ds = None
 PY
 gdalwarp -q -overwrite -t_srs EPSG:3857 "$tmp/elev.tif" "$tmp/elev_3857.tif"
 gdal_translate -q -of COG "$tmp/elev_3857.tif" elevation/elevation_3857.tif
+
+python3 <<'PY'
+import json, os
+
+POLYGONS = ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], True, False]
+POINTS = ["match", ["geometry-type"], ["Point", "MultiPoint"], True, False]
+
+
+def vector(layer, layers):
+    return {"version": 8, "name": f"{layer} style",
+            "sources": {"data": {"type": "vector", "url": f"pmtiles://../{layer}.pmtiles"}},
+            "layers": [dict(l, source="data", **{"source-layer": layer}) for l in layers]}
+
+
+styles = {
+    "parcels": vector("parcels", [
+        {"id": "fill", "type": "fill", "filter": POLYGONS, "paint": {
+            "fill-color": ["match", ["get", "zone"], "residential", "#EEB348", "farm", "#3C7D54", "reserve", "#54A2CC", "#8A8B8B"],
+            "fill-opacity": 0.6}},
+        {"id": "line", "type": "line", "paint": {"line-color": "#383939", "line-width": 1}},
+    ]),
+    "roads": vector("roads", [{"id": "line", "type": "line", "paint": {"line-color": "#B0473C", "line-width": 4}}]),
+    "survey_points": vector("survey_points", [
+        {"id": "circle", "type": "circle", "filter": POINTS,
+         "paint": {"circle-color": "#383939", "circle-radius": 6, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2}}]),
+    "elevation": {"version": 8, "name": "elevation style",
+                  "sources": {"data": {"type": "raster", "url": "cog://../elevation_3857.tif#color:BrewerYlGnBu9,50,560,c", "tileSize": 256}},
+                  "layers": [{"id": "raster", "type": "raster", "source": "data"}]},
+}
+for layer, style in styles.items():
+    os.makedirs(f"{layer}/styles", exist_ok=True)
+    with open(f"{layer}/styles/default.json", "w") as f:
+        json.dump(style, f, indent=2)
+PY
 ls -la */
