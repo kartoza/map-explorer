@@ -43,6 +43,10 @@ const dataSource = createMemoryDataSource({
   layerUrl: (_connectionId, key) => fileUrl(key),
   thumbnailUrl: async (_connectionId, key) => fileUrl(key),
   downloadUrl: async (_connectionId, key) => fileUrl(key),
+  getStyle: async (_connectionId, styleKey) => {
+    const response = await fetch(fileUrl(styleKey))
+    return response.ok ? response.json() : null
+  },
 })
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

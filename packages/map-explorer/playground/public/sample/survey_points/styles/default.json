@@ -1,0 +1,36 @@
+{
+  "version": 8,
+  "name": "survey_points style",
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../survey_points.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "circle",
+      "type": "circle",
+      "filter": [
+        "match",
+        [
+          "geometry-type"
+        ],
+        [
+          "Point",
+          "MultiPoint"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "circle-color": "#383939",
+        "circle-radius": 6,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 2
+      },
+      "source": "data",
+      "source-layer": "survey_points"
+    }
+  ]
+}
