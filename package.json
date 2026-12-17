@@ -1,7 +1,7 @@
 {
   "name": "map-explorer-monorepo",
   "private": true,
-  "workspaces": ["packages/*", "apps/standalone/frontend"],
+  "workspaces": ["packages/*", "apps/standalone/frontend", "e2e"],
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "npm run build --workspaces --if-present",

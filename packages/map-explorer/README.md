@@ -52,16 +52,7 @@ export function App() {
 
 ## The DataSource contract
 
-- `listLayers()`: every map-ready file the search box offers, as `{ hasConnections, entries }`. Each entry has a connection id and name, a bucket name, a key and a format (`pmtiles`, `cog` or `copc`). `hasConnections` is false when no data connection exists at all, which makes the map show an empty-state message.
-- `getCatalogue()`: the catalogue page content, grouped by connection. Each connection holds layers and GeoPackage groups.
-- `listCollections()`: one summary per GeoPackage, shown in the layer panel so a user can add all its layers at once.
-- `getCollection(id)`: the layers inside one collection.
-- `layerUrl(connectionId, key, options?)`: a URL that MapLibre, pmtiles and geotiff can read with HTTP range requests. When `options.worker` is true the URL is read from a Web Worker (point clouds). A Worker cannot send headers, so that URL must be absolute and carry any auth itself, for example in a query parameter.
-- `thumbnailUrl(connectionId, key)`: a URL for a catalogue preview image. It goes into an `<img>` tag, so it cannot depend on a request header.
-- `getStyle(connectionId, styleKey)`: a saved MapLibre style by key, or `null` when there is none. For a PMTiles file the key is `styleKeyForPmtiles(key)`, which is `styles/default.json` in the layer's folder.
-- `editStyle?(connectionId, pmtilesKey, layerName)`: opens your style editor. When it is missing, the "Edit style" link is not shown.
-- `downloadUrl?(connectionId, key)`: a URL the browser opens to download the file. When it is missing, no "Download" link is shown.
-- `getExtraCatalogueSections?()`: extra catalogue sections after the main ones, such as layers from another service. When it is missing, there are none.
+Every method, which ones are optional and what each control needs is in [docs/datasource.md](../../docs/datasource.md).
 
 ## Other exports
 
