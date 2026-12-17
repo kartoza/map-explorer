@@ -6,7 +6,7 @@ Map Explorer is a React map viewer for cloud-native geodata (PMTiles, COG, COPC)
 
 - `packages/map-explorer`: the `@kartoza/map-explorer` library (Vite library build, ES module output, bundled CSS at `style.css`). Map Explorer itself; data comes from a `DataSource` the host passes in. See [its README](packages/map-explorer/README.md).
 - `apps/standalone/frontend`: the standalone web app (issue #7). Not created yet.
-- `apps/standalone/backend`: the standalone catalogue API and S3 proxy (issues #5 and #6). Not created yet.
+- `apps/standalone/backend`: the standalone Django backend. It has the `S3Connection` model, the Django admin where connections are configured and tested, and `/health`. The public catalogue API and S3 proxy come in issue #6. See [its README](apps/standalone/backend/README.md).
 - `docs/prd.md`: product requirements.
 
 ## Development
@@ -25,7 +25,7 @@ Each script runs in every workspace that defines it. The build output for the li
 
 ## CI
 
-`.github/workflows/ci.yml` runs `npm ci`, lint, typecheck, test and build on pull requests and on pushes to `main`.
+`.github/workflows/ci.yml` runs two jobs on pull requests and on pushes to `main`. `check` runs `npm ci`, lint, typecheck, test and build. `backend` runs ruff, black, a migrations check and pytest in `apps/standalone/backend`.
 
 ## Releasing the package
 
