@@ -1,0 +1,181 @@
+# Anonymous requests to the standalone API (runserver :8765, MinIO with the synthetic sample bucket).
+# Connections in the admin: 'Sample MinIO' (public) and 'Wrong bucket' (not public).
+
+$ curl -s http://localhost:8765/api/catalogue | python3 -m json.tool
+[
+    {
+        "connectionId": "4977df53-15a5-4e2b-83e5-9a42cc59856b",
+        "connectionName": "Sample MinIO",
+        "bucket": "sample-bucket",
+        "fromCatalog": false,
+        "entries": [
+            {
+                "kind": "layer",
+                "name": "elevation_3857",
+                "key": "elevation/elevation_3857.tif",
+                "format": "cog",
+                "folder": "elevation",
+                "thumbnailKey": null,
+                "size": 282834,
+                "updated": "2026-12-17T03:14:32.095000+00:00"
+            },
+            {
+                "kind": "layer",
+                "name": "parcels",
+                "key": "parcels/parcels.pmtiles",
+                "format": "pmtiles",
+                "folder": "parcels",
+                "thumbnailKey": null,
+                "size": 26470,
+                "updated": "2026-12-17T03:14:32.101000+00:00"
+            },
+            {
+                "kind": "layer",
+                "name": "roads",
+                "key": "roads/roads.pmtiles",
+                "format": "pmtiles",
+                "folder": "roads",
+                "thumbnailKey": null,
+                "size": 4044,
+                "updated": "2026-12-17T03:14:32.055000+00:00"
+            },
+            {
+                "kind": "layer",
+                "name": "survey_points",
+                "key": "survey_points/survey_points.pmtiles",
+                "format": "pmtiles",
+                "folder": "survey_points",
+                "thumbnailKey": null,
+                "size": 2997,
+                "updated": "2026-12-17T03:14:32.062000+00:00"
+            }
+        ]
+    }
+]
+
+
+$ curl -s http://localhost:8765/api/layers | python3 -m json.tool
+{
+    "hasConnections": true,
+    "entries": [
+        {
+            "connectionId": "4977df53-15a5-4e2b-83e5-9a42cc59856b",
+            "connectionName": "Sample MinIO",
+            "bucketName": "sample-bucket",
+            "key": "elevation/elevation_3857.tif",
+            "format": "cog"
+        },
+        {
+            "connectionId": "4977df53-15a5-4e2b-83e5-9a42cc59856b",
+            "connectionName": "Sample MinIO",
+            "bucketName": "sample-bucket",
+            "key": "parcels/parcels.pmtiles",
+            "format": "pmtiles"
+        },
+        {
+            "connectionId": "4977df53-15a5-4e2b-83e5-9a42cc59856b",
+            "connectionName": "Sample MinIO",
+            "bucketName": "sample-bucket",
+            "key": "roads/roads.pmtiles",
+            "format": "pmtiles"
+        },
+        {
+            "connectionId": "4977df53-15a5-4e2b-83e5-9a42cc59856b",
+            "connectionName": "Sample MinIO",
+            "bucketName": "sample-bucket",
+            "key": "survey_points/survey_points.pmtiles",
+            "format": "pmtiles"
+        }
+    ]
+}
+
+
+$ curl -s http://localhost:8765/api/collections
+[]
+
+$ curl -s -D - -o /dev/null -H 'Range: bytes=0-126' http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/parcels.pmtiles
+HTTP/1.1 206 Partial Content
+Date: Thu, 17 Dec 2026 03:19:58 GMT
+Server: WSGIServer/0.2 CPython/3.12.0
+Content-Type: binary/octet-stream
+Accept-Ranges: bytes
+Content-Range: bytes 0-126/26470
+Content-Length: 127
+Content-Disposition: inline; filename="parcels.pmtiles"
+Cache-Control: public, max-age=3600
+Allow: GET, HEAD, OPTIONS
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+
+
+$ curl -s -H 'Range: bytes=0-6' http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/parcels.pmtiles | xxd | head -1   # PMTiles magic bytes
+00000000: 504d 5469 6c65 73                        PMTiles
+
+
+$ curl -s -D - -o /dev/null -H 'Range: bytes=26400-' http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/parcels.pmtiles
+HTTP/1.1 206 Partial Content
+Date: Thu, 17 Dec 2026 03:19:58 GMT
+Server: WSGIServer/0.2 CPython/3.12.0
+Content-Type: binary/octet-stream
+Accept-Ranges: bytes
+Content-Range: bytes 26400-26469/26470
+Content-Length: 70
+Content-Disposition: inline; filename="parcels.pmtiles"
+Cache-Control: public, max-age=3600
+Allow: GET, HEAD, OPTIONS
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+
+
+$ curl -s -D - -o /dev/null -H 'Range: bytes=999999999-' http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/parcels.pmtiles
+HTTP/1.1 416 Requested Range Not Satisfiable
+Date: Thu, 17 Dec 2026 03:19:58 GMT
+Server: WSGIServer/0.2 CPython/3.12.0
+Content-Type: text/html; charset=utf-8
+Content-Range: bytes */26470
+Accept-Ranges: bytes
+Allow: GET, HEAD, OPTIONS
+X-Frame-Options: DENY
+Content-Length: 0
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+
+
+$ curl -s -I http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/elevation/elevation_3857.tif
+HTTP/1.1 200 OK
+Date: Thu, 17 Dec 2026 03:19:58 GMT
+Server: WSGIServer/0.2 CPython/3.12.0
+Content-Type: binary/octet-stream
+Accept-Ranges: bytes
+Content-Length: 282834
+Content-Disposition: inline; filename="elevation_3857.tif"
+Cache-Control: public, max-age=3600
+Allow: GET, HEAD, OPTIONS
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+
+
+
+# Keys outside the allow-list, and the connection that is not public: the same 404.
+$ curl -s -w ' HTTP %{http_code}' http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/secret.txt
+{"error":"Not found"} HTTP 404
+
+$ curl -s --path-as-is -w ' HTTP %{http_code}' 'http://localhost:8765/api/proxy/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/../../../etc/passwd'
+{"error":"Not found"} HTTP 404
+
+$ curl -s -w ' HTTP %{http_code}' http://localhost:8765/api/proxy/14adc243-cb37-4007-9605-9c6b879a9f4d/parcels/parcels.pmtiles
+{"error":"Not found"} HTTP 404
+
+$ curl -s -w ' HTTP %{http_code}' -X POST http://localhost:8765/api/presigned/4977df53-15a5-4e2b-83e5-9a42cc59856b/parcels/parcels.pmtiles   # presign is for thumbnails only
+{"error":"Not found"} HTTP 404
+
