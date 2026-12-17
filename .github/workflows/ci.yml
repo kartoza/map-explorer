@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # The standalone frontend type-checks against the library's built declarations.
+      - run: npm run build -w @kartoza/map-explorer
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
