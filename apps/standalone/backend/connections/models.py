@@ -1,8 +1,25 @@
 import uuid
+from urllib.parse import urlsplit
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from .fields import EncryptedCharField
+
+
+def validate_endpoint(value: str) -> None:
+    """An http(s) URL with a host.
+
+    Not Django's URLValidator: it rejects single-label hosts such as
+    `http://minio:9000`, the usual endpoint inside a Docker network.
+    """
+    try:
+        parts = urlsplit(value)
+        _ = parts.port  # raises ValueError on a malformed port
+    except ValueError:
+        raise ValidationError("Enter a URL such as https://s3.example.com or http://minio:9000.")
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise ValidationError("Enter a URL such as https://s3.example.com or http://minio:9000.")
 
 
 class S3Connection(models.Model):
@@ -10,7 +27,7 @@ class S3Connection(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
-    endpoint = models.URLField(max_length=500)
+    endpoint = models.CharField(max_length=500, validators=[validate_endpoint])
     region = models.CharField(max_length=100, blank=True, default="")
     bucket = models.CharField(max_length=255)
     access_key = EncryptedCharField()

@@ -5,6 +5,7 @@ import uuid
 from django.db import migrations, models
 
 import connections.fields
+import connections.models
 
 
 class Migration(migrations.Migration):
@@ -24,7 +25,12 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("name", models.CharField(max_length=255)),
-                ("endpoint", models.URLField(max_length=500)),
+                (
+                    "endpoint",
+                    models.CharField(
+                        max_length=500, validators=[connections.models.validate_endpoint]
+                    ),
+                ),
                 ("region", models.CharField(blank=True, default="", max_length=100)),
                 ("bucket", models.CharField(max_length=255)),
                 ("access_key", connections.fields.EncryptedCharField(max_length=500)),
