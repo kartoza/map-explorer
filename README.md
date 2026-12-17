@@ -4,7 +4,7 @@ Map Explorer is a React map viewer for cloud-native geodata (PMTiles, COG, COPC)
 
 ## Layout
 
-- `packages/map-explorer`: the `@kartoza/map-explorer` library (Vite library build, ES module output, bundled CSS at `style.css`). Currently a placeholder; components move in with later tickets.
+- `packages/map-explorer`: the `@kartoza/map-explorer` library (Vite library build, ES module output, bundled CSS at `style.css`). Map Explorer itself; data comes from a `DataSource` the host passes in. See [its README](packages/map-explorer/README.md).
 - `apps/standalone/frontend`: the standalone web app (issue #7). Not created yet.
 - `apps/standalone/backend`: the standalone catalogue API and S3 proxy (issues #5 and #6). Not created yet.
 - `docs/prd.md`: product requirements.
@@ -26,6 +26,18 @@ Each script runs in every workspace that defines it. The build output for the li
 ## CI
 
 `.github/workflows/ci.yml` runs `npm ci`, lint, typecheck, test and build on pull requests and on pushes to `main`.
+
+## Releasing the package
+
+1. Set `version` in `packages/map-explorer/package.json` and add its entry to `packages/map-explorer/CHANGELOG.md`.
+2. Merge to `main`, then tag that commit `v<version>` and push the tag.
+3. `.github/workflows/release.yml` checks the tag matches the version, runs the tests, builds, and attaches `kartoza-map-explorer-<version>.tgz` to a GitHub release. A tag with a hyphen (`v0.2.0-rc.1`) becomes a pre-release.
+
+Hosts install the release tarball by URL. The repository is public, so no token is needed:
+
+```sh
+npm install https://github.com/kartoza/map-explorer/releases/download/v0.1.0/kartoza-map-explorer-0.1.0.tgz
+```
 
 ## License
 

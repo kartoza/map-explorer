@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { VERSION } from './index'
+import * as entry from './index'
 
 describe('package entry', () => {
-  it('exports a semver version string', () => {
-    expect(VERSION).toMatch(/^\d+\.\d+\.\d+$/)
+  it('exports what hosts build on', () => {
+    for (const name of ['MapExplorer', 'DataSourceProvider', 'createMemoryDataSource', 'mapExplorerTheme', 'loadLayerOntoMap', 'isMapViewUrlParamSet']) {
+      expect(entry).toHaveProperty(name)
+    }
   })
 })

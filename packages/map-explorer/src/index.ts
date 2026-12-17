@@ -16,4 +16,3 @@ export {
 } from './utils/mapViewUrl'
 export { createMemoryDataSource, type MemoryDataSourceOptions } from './testing/memoryDataSource'
 export type * from './types'
-export const VERSION = '0.0.0'
