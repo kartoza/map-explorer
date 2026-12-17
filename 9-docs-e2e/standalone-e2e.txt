@@ -1,0 +1,13 @@
+
+> @kartoza/map-explorer-e2e@0.1.0 e2e
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/standalone.spec.ts:24:3 › standalone app › a visitor sees the empty state when no connection is public (3.2s)
+  ✓  2 [chromium] › tests/standalone.spec.ts:32:3 › standalone app › an admin adds a public connection and it passes the connection test (2.0s)
+  ✓  3 [chromium] › tests/standalone.spec.ts:54:3 › standalone app › a visitor browses the catalogue and draws a PMTiles layer (3.6s)
+  ✓  4 [chromium] › tests/standalone.spec.ts:83:3 › standalone app › a visitor cannot open the admin without logging in (210ms)
+
+  4 passed (9.8s)
